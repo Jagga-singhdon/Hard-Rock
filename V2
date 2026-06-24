@@ -1,0 +1,66 @@
+const hardRockData = {
+  user: {
+    weight: 80,
+    proteinTarget: 130,
+    waterTarget: 2.5,
+    unit: "kg"
+  },
+
+  workouts: {
+    monday: {
+      title: "Push A",
+      exercises: [
+        { name: "Incline Chest Press Machine", sets: 3, reps: "8-12", weight: 40 },
+        { name: "Flat Chest Press Machine", sets: 3, reps: "8-12", weight: 35 },
+        { name: "Pec Deck Fly", sets: 3, reps: "10-15", weight: 25 },
+        { name: "Shoulder Press Machine", sets: 3, reps: "8-12", weight: 20 },
+        { name: "Cable Lateral Raise", sets: 3, reps: "12-15", weight: 7.5 },
+        { name: "Rope Tricep Pushdown", sets: 3, reps: "10-15", weight: 20 },
+        { name: "Overhead Cable Extension", sets: 3, reps: "10-15", weight: 15 },
+        { name: "Leg Press Machine", sets: 3, reps: "10-15", weight: 80 }
+      ]
+    },
+
+    tuesday: {
+      title: "Pull A",
+      exercises: [
+        { name: "Assisted Pull-up Machine", sets: 3, reps: "8-12", weight: 40 },
+        { name: "Seated Cable Row", sets: 3, reps: "8-12", weight: 35 },
+        { name: "Lat Pulldown", sets: 3, reps: "8-12", weight: 35 },
+        { name: "Chest Supported Row", sets: 3, reps: "10-12", weight: 30 },
+        { name: "Rear Delt Fly", sets: 3, reps: "12-15", weight: 20 },
+        { name: "Cable Hammer Curl", sets: 3, reps: "10-12", weight: 15 },
+        { name: "Preacher Curl", sets: 3, reps: "10-12", weight: 12.5 },
+        { name: "Seated Leg Curl", sets: 3, reps: "10-15", weight: 35 }
+      ]
+    },
+
+    thursday: {
+      title: "Push B",
+      exercises: [
+        { name: "Hammer Strength Incline Press", sets: 3, reps: "10-15", weight: 35 },
+        { name: "Cable Chest Fly", sets: 3, reps: "12-15", weight: 15 },
+        { name: "Machine Shoulder Press", sets: 3, reps: "10-15", weight: 20 },
+        { name: "Cable Lateral Raise", sets: 3, reps: "12-15", weight: 7.5 },
+        { name: "Smith Close-Grip Press", sets: 3, reps: "8-12", weight: 25 },
+        { name: "Rope Pushdown", sets: 3, reps: "10-15", weight: 20 },
+        { name: "Single-arm Cable Extension", sets: 3, reps: "10-15", weight: 10 },
+        { name: "Glute Drive Machine", sets: 3, reps: "12-15", weight: 50 }
+      ]
+    },
+
+    friday: {
+      title: "Pull B",
+      exercises: [
+        { name: "Wide Grip Lat Pulldown", sets: 3, reps: "10-15", weight: 35 },
+        { name: "Single-arm Machine Row", sets: 3, reps: "10-12", weight: 25 },
+        { name: "Neutral Grip Row", sets: 3, reps: "10-12", weight: 30 },
+        { name: "Straight-arm Pulldown", sets: 3, reps: "12-15", weight: 15 },
+        { name: "Face Pull", sets: 3, reps: "12-15", weight: 15 },
+        { name: "Incline Curl", sets: 3, reps: "10-12", weight: 10 },
+        { name: "Cable Curl", sets: 3, reps: "10-12", weight: 12.5 },
+        { name: "Bulgarian Split Squat", sets: 3, reps: "10-12", weight: 10 }
+      ]
+    }
+  }
+};

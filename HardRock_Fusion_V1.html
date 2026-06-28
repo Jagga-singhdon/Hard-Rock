@@ -1,0 +1,929 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8"/> 
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/> 
+<meta name="apple-mobile-web-app-capable" content="yes"/> 
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/> 
+<meta name="apple-mobile-web-app-title" content="Hard Rock"/> 
+<title>Hard Rock</title> 
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/> 
+<style> 
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none} 
+:root{ 
+  --bg:#0a0a0a;--c1:#141414;--c2:#1c1c1c;--c3:#262626; 
+  --border:#2e2e2e;--gold:#c9a84c;--goldb:#e2c06a;--goldd:#7a6020;--goldbg:#181208; 
+  --ink:#f0ece0;--sub:#7a7060;--dim:#3a3028; 
+  --green:#2eaa6e;--greenbg:#0a1a10;--greenborder:#1a4a28; 
+  --red:#d05040;--orange:#d08040;--blue:#4a8ae0; 
+  --safe-top:env(safe-area-inset-top,44px);--safe-bot:env(safe-area-inset-bottom,20px); 
+} 
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink)} 
+body{display:flex;flex-direction:column;max-width:430px;margin:0 auto} 
+::-webkit-scrollbar{display:none} 
+ 
+/* STATUS BAR */ 
+#sb{flex-shrink:0;padding:calc(var(--safe-top)) 20px 8px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;z-index:99} 
+.sb-time{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600} 
+.sb-brand{font-size:9px;font-weight:800;letter-spacing:4px;color:var(--gold)} 
+.sb-icons{font-size:12px;color:var(--sub)} 
+ 
+/* SCROLL */ 
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(68px + var(--safe-bot));-webkit-overflow-scrolling:touch} 
+ 
+/* BOTTOM NAV */ 
+#nav{flex-shrink:0;background:var(--c1);border-top:1px solid var(--border);padding-bottom:var(--safe-bot);display:flex;z-index:99} 
+#nav button{flex:1;padding:9px 0;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Inter',sans-serif} 
+#nav button .ni{font-size:22px;transition:transform .18s} 
+#nav button .nl{font-size:9px;font-weight:600;color:var(--sub);letter-spacing:.5px;transition:color .18s} 
+#nav button.on .ni{transform:scale(1.12)} 
+#nav button.on .nl{color:var(--gold)} 
+ 
+/* ── HOME ── */ 
+#scr-home{padding:24px 20px 0} 
+.home-logo{margin-bottom:20px} 
+.home-logo h1{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:.9;color:var(--ink)} 
+.home-logo h1 span{color:var(--gold)} 
+.home-sub{font-size:11px;color:var(--sub);margin-top:8px;letter-spacing:.3px} 
+ 
+/* Day tiles */ 
+.day-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px} 
+.dtile{border-radius:16px;border:2px solid var(--border);background:var(--c1);padding:10px 4px;cursor:pointer;text-align:center;transition:all .2s;position:relative;overflow:hidden} 
+.dtile.sel{border-color:var(--gold);background:var(--goldbg)} 
+.dtile.sel::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold)} 
+.dtile .dc{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--sub);margin-bottom:3px} 
+.dtile.sel .dc{color:var(--gold)} 
+.dtile .ds{font-size:8px;color:var(--sub);line-height:1.3} 
+.dtile.sel .ds{color:var(--goldb)} 
+.dtile .dd{width:5px;height:5px;border-radius:50%;margin:6px auto 0} 
+ 
+/* Today preview */ 
+.preview{background:var(--c1);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:16px} 
+.prev-tag{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--gold);margin-bottom:8px} 
+.prev-title{font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:3px} 
+.prev-theme{font-size:12px;color:var(--sub);margin-bottom:16px} 
+.prev-stats{display:flex;gap:8px} 
+.ps{flex:1;background:var(--c2);border-radius:12px;padding:10px 6px;text-align:center} 
+.ps .psv{font-size:12px;font-weight:800;margin-top:3px} 
+.ps .psl{font-size:8px;font-weight:600;letter-spacing:1.5px;color:var(--sub);margin-top:2px} 
+ 
+/* Start button */ 
+.start-btn{width:100%;padding:20px;background:var(--gold);border:none;border-radius:18px;font-family:'Inter',sans-serif;font-size:17px;font-weight:900;letter-spacing:2px;color:#0a0a0a;cursor:pointer;transition:transform .15s,background .15s;position:relative} 
+.start-btn:active{transform:scale(.97);background:var(--goldb)} 
+.start-btn::after{content:'→';position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:20px} 
+ 
+/* ── WORKOUT SCREENS ── */ 
+.scr{display:none} 
+.scr.on{display:block} 
+ 
+/* Workout header */ 
+#wk-hdr{position:sticky;top:0;z-index:50;background:var(--c1);border-bottom:2px solid var(--gold);padding:14px 20px} 
+.wh-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px} 
+.wh-back{font-size:13px;font-weight:700;color:var(--gold);cursor:pointer;padding:4px 0} 
+.wh-code{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--gold)} 
+.wh-title{font-size:20px;font-weight:900;letter-spacing:-.3px} 
+.wk-tabs{display:flex;gap:4px;margin-top:12px} 
+.wkt{flex:1;padding:8px 4px;background:var(--c2);border:1px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;text-align:center;transition:all .18s} 
+.wkt.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold)} 
+ 
+/* Panels */ 
+.wpanel{display:none} 
+.wpanel.on{display:block;animation:fadein .22s ease} 
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}} 
+ 
+/* Section label */ 
+.slbl{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--sub);padding:16px 20px 8px} 
+ 
+/* Leg card */ 
+.leg-card{margin:0 16px 12px;background:var(--goldbg);border:1px solid var(--goldd);border-radius:16px;padding:16px} 
+.leg-tag{font-size:8px;font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:6px} 
+.leg-name{font-size:19px;font-weight:900;color:var(--ink);margin-bottom:3px} 
+.leg-sets{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:5px} 
+.leg-cue{font-size:12px;color:var(--sub);line-height:1.5} 
+ 
+/* ── EXERCISE CARD ── */ 
+.exc{margin:0 16px 10px;background:var(--c1);border:1.5px solid var(--border);border-radius:18px;overflow:hidden;transition:border-color .2s} 
+.exc.open{border-color:var(--gold)} 
+.exc.allgood{background:var(--greenbg);border-color:var(--greenborder)} 
+ 
+/* Exercise header row */ 
+.exh{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer} 
+ 
+/* Activity ring */ 
+.aring{position:relative;flex-shrink:0;width:40px;height:40px} 
+.aring svg{transform:rotate(-90deg);display:block} 
+.aring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gold)} 
+.exc.allgood .aring-num{color:var(--green)} 
+ 
+/* Exercise info */ 
+.exinfo{flex:1;min-width:0} 
+.exname{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} 
+.exc.allgood .exname{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--green)} 
+.exmus{font-size:10px;color:var(--sub)} 
+ 
+/* Sets + load */ 
+.exright{text-align:right;flex-shrink:0} 
+.exsets{font-size:15px;font-weight:900;color:var(--gold)} 
+.exc.allgood .exsets{color:var(--green)} 
+.lbadge{display:inline-block;margin-top:3px;font-size:8px;font-weight:800;letter-spacing:1px;border-radius:20px;padding:2px 8px;border:1px solid} 
+.rirbadge{display:inline-block;margin-top:3px;margin-left:3px;font-size:8px;font-weight:600;border-radius:20px;padding:2px 7px;background:var(--c2);border:1px solid var(--border);color:var(--sub)} 
+.exchev{font-size:14px;color:var(--sub);margin-left:4px;flex-shrink:0;transition:transform .22s} 
+.exc.open .exchev{transform:rotate(90deg)} 
+ 
+/* Expand body */ 
+.exbody{display:none;padding:0 16px 16px} 
+.exbody.on{display:block} 
+ 
+/* Meta grid */ 
+.exmeta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px} 
+.mc{background:var(--c2);border-radius:10px;padding:9px 12px} 
+.mk{font-size:8px;font-weight:700;letter-spacing:2px;color:var(--sub);margin-bottom:3px} 
+.mv{font-size:12px;font-weight:700;color:var(--ink)} 
+.cuebox{border-left:3px solid var(--gold);padding-left:12px;margin-bottom:14px} 
+.cuelbl{font-size:8px;font-weight:800;letter-spacing:2px;color:var(--gold);margin-bottom:4px} 
+.cuetxt{font-size:12px;color:var(--sub);line-height:1.6} 
+ 
+/* ── SET ROWS ── */ 
+.sets-lbl{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--sub);margin-bottom:8px} 
+.set-row{ 
+  display:flex;align-items:center;gap:12px; 
+  padding:12px 14px; 
+  background:var(--c2);border:1.5px solid var(--border); 
+  border-radius:12px;margin-bottom:7px; 
+  transition:all .25s cubic-bezier(.4,0,.2,1); 
+  cursor:pointer; 
+} 
+.set-row.done{background:var(--greenbg);border-color:var(--greenborder)} 
+.set-row:active{transform:scale(.98)} 
+.sr-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--goldd);min-width:24px} 
+.set-row.done .sr-num{color:var(--green)} 
+.sr-info{flex:1} 
+.sr-reps{font-size:13px;font-weight:700;color:var(--ink)} 
+.set-row.done .sr-reps{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--green)} 
+.sr-rir{font-size:10px;color:var(--sub);margin-top:1px} 
+.sr-rest{font-size:10px;color:var(--sub);flex-shrink:0} 
+ 
+/* Big round checkbox */ 
+.sr-check{ 
+  width:32px;height:32px;border-radius:50%; 
+  border:2px solid var(--dim); 
+  background:var(--c3); 
+  display:flex;align-items:center;justify-content:center; 
+  flex-shrink:0;transition:all .2s cubic-bezier(.4,0,.2,1); 
+  cursor:pointer; 
+} 
+.set-row.done .sr-check{ 
+  background:var(--green);border-color:var(--green); 
+} 
+.sr-check::after{content:'';width:10px;height:7px;border-left:2px solid transparent;border-bottom:2px solid transparent;transform:rotate(-45deg) translateY(-1px);transition:border-color .18s} 
+.set-row.done .sr-check::after{border-color:#fff} 
+ 
+/* ── REST TIMER ── */ 
+#timer{ 
+  position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto; 
+  background:var(--c1);border-top:2px solid var(--gold);border-radius:24px 24px 0 0; 
+  padding:20px 20px calc(20px + var(--safe-bot)); 
+  z-index:200;transform:translateY(102%); 
+  transition:transform .32s cubic-bezier(.4,0,.2,1); 
+} 
+#timer.up{transform:translateY(0)} 
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px} 
+.th-lbl{font-size:9px;font-weight:800;letter-spacing:4px;color:var(--gold)} 
+.th-x{font-size:13px;font-weight:700;color:var(--sub);background:var(--c2);border-radius:8px;padding:5px 10px;cursor:pointer;border:1px solid var(--border)} 
+.tbody{display:flex;gap:16px;align-items:center} 
+/* Ring */ 
+.tring{position:relative;flex-shrink:0} 
+.tring svg{transform:rotate(-90deg);display:block} 
+.tring-ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center} 
+.ttime{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--gold);line-height:1;transition:color .3s} 
+.tstat{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--sub);margin-top:3px} 
+/* Controls */ 
+.tcontrols{flex:1} 
+.tpresets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px} 
+.tp{padding:9px 4px;text-align:center;background:var(--c2);border:1px solid var(--border);border-radius:9px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--sub);transition:all .15s} 
+.tp.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold)} 
+.tbtn{width:100%;padding:14px;background:var(--gold);border:none;border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:900;letter-spacing:1px;color:#0a0a0a;cursor:pointer;transition:all .15s} 
+.tbtn:active{transform:scale(.97);background:var(--goldb)} 
+ 
+/* ── INFO CARDS ── */ 
+.icard{background:var(--c1);border:1px solid var(--border);border-radius:16px;margin:0 16px 12px;overflow:hidden} 
+.icard-pad{padding:16px} 
+.mggrid{display:grid;grid-template-columns:1fr 1fr;gap:7px} 
+.mgitem{background:var(--c2);border-radius:10px;padding:10px 12px} 
+.mgk{font-size:8px;font-weight:700;letter-spacing:1.5px;color:var(--sub);margin-bottom:3px} 
+.mgv{font-size:13px;font-weight:800;color:var(--ink)} 
+.mgv.gold{color:var(--gold)} 
+.mgv.green{color:var(--green)} 
+.irow{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)} 
+.irow:last-child{border-bottom:none} 
+.iri{font-size:19px;flex-shrink:0} 
+.irb{flex:1} 
+.irt{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px} 
+.irs{font-size:11px;color:var(--sub);line-height:1.4} 
+.irv{font-size:12px;font-weight:800;flex-shrink:0} 
+ 
+/* Timeline */ 
+.tlbar{height:6px;border-radius:3px;overflow:hidden;display:flex;margin-bottom:10px} 
+.tlrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)} 
+.tlrow:last-child{border-bottom:none} 
+.tlrow.legrow{background:rgba(201,168,76,.07);border-radius:6px;padding-left:8px} 
+.tlrow.dim{opacity:.3} 
+.tltime{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sub);min-width:36px} 
+.tldot{width:7px;height:7px;border-radius:50%;flex-shrink:0} 
+.tllbl{flex:1;font-size:12px;color:var(--ink)} 
+.tldur{font-size:10px;color:var(--sub)} 
+ 
+/* Leg cycle */ 
+.lccycle{display:flex;gap:6px} 
+.lcitem{flex:1;background:var(--c2);border:1px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .18s} 
+.lcitem.cur{background:var(--goldbg);border-color:var(--gold)} 
+.lcitem.done{background:var(--greenbg);border-color:var(--greenborder)} 
+.lcd{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--sub)} 
+.lcitem.cur .lcd{color:var(--gold)} 
+.lcitem.done .lcd{color:var(--green)} 
+.lce{font-size:8px;color:var(--sub);margin-top:2px;line-height:1.2} 
+ 
+/* Protein hero */ 
+.phero{background:var(--c1);border:1px solid var(--border);border-radius:16px;padding:20px;margin:0 16px 12px} 
+.phrow{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px} 
+.phlbl{font-size:9px;font-weight:800;letter-spacing:3px;color:var(--gold);margin-bottom:4px} 
+.phnum{font-size:50px;font-weight:900;letter-spacing:-2px;line-height:1} 
+.phunit{font-size:18px;color:var(--sub);font-weight:400} 
+.phnote{font-size:11px;color:var(--sub);margin-top:4px} 
+.phring{position:relative;width:76px;height:76px;flex-shrink:0} 
+.phring svg{transform:rotate(-90deg);display:block} 
+.phringctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center} 
+.phpct{font-size:13px;font-weight:900;color:var(--gold)} 
+.phrlbl{font-size:7px;color:var(--sub);margin-top:1px} 
+.phalert{background:#150f05;border:1px solid #3a2a10;border-radius:10px;padding:10px 12px;font-size:11px;color:#a07840;line-height:1.5} 
+ 
+/* Tags */ 
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px} 
+.tag{font-size:10px;font-weight:600;border-radius:20px;padding:4px 10px;border:1px solid} 
+ 
+/* Alert */ 
+.alertbox{border-radius:14px;padding:11px 14px;font-size:12px;line-height:1.6;margin:0 16px 12px} 
+.stoprow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)} 
+.stoprow:last-child{border-bottom:none} 
+.stopdot{width:7px;height:7px;border-radius:50%;flex-shrink:0} 
+ 
+/* Hydration toast */ 
+#htost{ 
+  position:fixed;top:calc(var(--safe-top) + 56px); 
+  left:16px;right:16px;max-width:398px;margin:0 auto; 
+  background:var(--c1);border:2px solid #3a6ab0;border-radius:16px; 
+  padding:14px 16px;display:flex;gap:12px;align-items:center; 
+  z-index:300;transform:translateY(-130px);opacity:0; 
+  transition:all .35s cubic-bezier(.4,0,.2,1); 
+} 
+#htost.show{transform:translateY(0);opacity:1} 
+.hti{font-size:24px;flex-shrink:0} 
+.htb{flex:1} 
+.htt{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:2px} 
+.hts{font-size:11px;color:var(--sub)} 
+.htx{font-size:18px;color:var(--sub);cursor:pointer;padding:4px;flex-shrink:0} 
+ 
+/* Bounce animation for done */ 
+@keyframes bounce{0%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.94)}100%{transform:scale(1)}} 
+.bounce{animation:bounce .4s cubic-bezier(.4,0,.2,1)} 
+</style> 
+</head> 
+<body> 
+ 
+<!-- STATUS BAR --> 
+<div id="sb"> 
+  <span class="sb-time" id="clk">9:41</span> 
+  <span class="sb-brand">HARD ROCK</span> 
+  <span class="sb-icons">●●● 🔋</span> 
+</div> 
+ 
+<!-- MAIN --> 
+<div id="main"> 
+ 
+<!-- HOME --> 
+<div id="scr-home" class="scr on"> 
+  <div class="home-logo"> 
+    <h1>Hard<br/><span>Rock.</span></h1> 
+    <div class="home-sub">Phase 4 · CKD G3a · T2D Protocol · 80–84 kg</div> 
+  </div> 
+  <div class="day-grid" id="daygrid"></div> 
+  <div class="preview"> 
+    <div class="prev-tag" id="pvtag">TODAY</div> 
+    <div class="prev-title" id="pvtitle">PUSH A — Monday</div> 
+    <div class="prev-theme" id="pvtheme">Chest · Shoulders · Triceps</div> 
+    <div class="prev-stats"> 
+      <div class="ps"><div style="font-size:16px">🦵</div><div class="psv" id="pvleg">Squat</div><div class="psl">LEG</div></div> 
+      <div class="ps"><div style="font-size:16px">⏱</div><div class="psv">70 MIN</div><div class="psl">SESSION</div></div> 
+      <div class="ps"><div style="font-size:16px">🥩</div><div class="psv" id="pvprot">82g</div><div class="psl">PROTEIN</div></div> 
+    </div> 
+  </div> 
+  <button class="start-btn" onclick="startSession()">START SESSION</button> 
+  <div style="height:24px"></div> 
+</div> 
+ 
+<!-- WORKOUT --> 
+<div id="scr-wk" class="scr"> 
+  <div id="wk-hdr"> 
+    <div class="wh-row1"> 
+      <div class="wh-back" onclick="goHome()">← Back</div> 
+      <div class="wh-code" id="whcode">PUSH A · MONDAY</div> 
+    </div> 
+    <div class="wh-title" id="whtitle">CHEST · SHOULDERS · TRICEPS</div> 
+    <div class="wk-tabs"> 
+      <button class="wkt on" onclick="wkTab('train')">🏋️ Train</button> 
+      <button class="wkt" onclick="wkTab('today')">⚡ Today</button> 
+      <button class="wkt" onclick="wkTab('health')">📡 Health</button> 
+      <button class="wkt" onclick="wkTab('fuel')">🥗 Fuel</button> 
+    </div> 
+  </div> 
+ 
+  <!-- TRAIN --> 
+  <div class="wpanel on" id="wp-train"> 
+    <div class="slbl">DAILY LEG OPENER</div> 
+    <div class="leg-card" id="lcard"> 
+      <div class="leg-tag">🦵 OPENS EVERY SESSION · STOP 2–3 REPS BEFORE FAILURE</div> 
+      <div class="leg-name" id="lname">Barbell Back Squat</div> 
+      <div class="leg-sets" id="lsets">4×8</div> 
+      <div class="leg-cue" id="lcue">Stop 2–3 RIR. No max effort — kidney protocol.</div> 
+    </div> 
+    <div class="slbl">EXERCISES</div> 
+    <div id="exlist"></div> 
+    <div style="height:20px"></div> 
+  </div> 
+ 
+  <!-- TODAY --> 
+  <div class="wpanel" id="wp-today"> 
+    <div class="slbl">MISSION</div> 
+    <div class="icard icard-pad"> 
+      <div class="mggrid" id="mgrid"></div> 
+    </div> 
+    <div class="slbl">COACH NOTE</div> 
+    <div class="icard icard-pad"> 
+      <div style="font-size:13px;color:var(--sub);line-height:1.6" id="cnote"></div> 
+    </div> 
+    <div class="slbl">TIMELINE</div> 
+    <div class="icard icard-pad"> 
+      <div class="tlbar" id="tlbar"></div> 
+      <div id="tllist"></div> 
+    </div> 
+    <div class="slbl">WEEKLY LEG CYCLE</div> 
+    <div class="icard icard-pad"> 
+      <div class="lccycle" id="lccyc"></div> 
+    </div> 
+    <div style="height:20px"></div> 
+  </div> 
+ 
+  <!-- HEALTH --> 
+  <div class="wpanel" id="wp-health"> 
+    <div class="slbl">DEXCOM G7</div> 
+    <div class="icard"> 
+      <div class="irow"><div class="iri">📊</div><div class="irb"><div class="irt">Pre-Training</div><div class="irs">Optimal window</div></div><div class="irv" style="color:var(--green)">7–10 mmol/L</div></div> 
+      <div class="irow"><div class="iri">⬇️</div><div class="irb"><div class="irt">Below 6 mmol/L</div><div class="irs">Before or during session</div></div><div class="irv" style="color:var(--red)">15g carbs</div></div> 
+      <div class="irow"><div class="iri">⬆️</div><div class="irb"><div class="irt">Above 14 mmol/L</div><div class="irs">Before training</div></div><div class="irv" style="color:var(--orange)">Check ketones</div></div> 
+    </div> 
+    <div class="slbl" id="cgm-lbl">CGM — MONDAY</div> 
+    <div class="icard" id="cgmblocks"></div> 
+    <div class="slbl" id="hyd-lbl">HYDRATION — MONDAY</div> 
+    <div class="icard" id="hydblocks"></div> 
+    <div class="slbl" style="color:var(--red)">⛔ STOP IF</div> 
+    <div class="icard icard-pad"> 
+      <div class="stoprow"><div class="stopdot" style="background:var(--red)"></div><div style="font-size:12px;color:#c07060">Glucose below 4 mmol/L — treat immediately</div></div> 
+      <div class="stoprow"><div class="stopdot" style="background:var(--red)"></div><div style="font-size:12px;color:#c07060">Dark brown or cola-coloured urine — call nephrologist</div></div> 
+      <div class="stoprow"><div class="stopdot" style="background:var(--red)"></div><div style="font-size:12px;color:#c07060">Dizziness or chest tightness — stop now</div></div> 
+      <div class="stoprow"><div class="stopdot" style="background:var(--red)"></div><div style="font-size:12px;color:#c07060">CGM rapid drop arrow mid-session</div></div> 
+    </div> 
+    <div style="height:20px"></div> 
+  </div> 
+ 
+  <!-- FUEL --> 
+  <div class="wpanel" id="wp-fuel"> 
+    <div class="slbl">DAILY PROTEIN</div> 
+    <div class="phero"> 
+      <div class="phrow"> 
+        <div> 
+          <div class="phlbl">G3a SAFE TARGET</div> 
+          <div><span class="phnum" id="phnum">0</span><span class="phunit">g</span></div> 
+          <div class="phnote">80–84 kg · 0.8–1.0g/kg/day</div> 
+        </div> 
+        <div class="phring"> 
+          <svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="#1e1e1e" stroke-width="5"/><circle id="pring" cx="38" cy="38" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201.1" stroke-dashoffset="201.1"/></svg> 
+          <div class="phringctr"><div class="phpct" id="phpct">0%</div><div class="phrlbl">OF 84g</div></div> 
+        </div> 
+      </div> 
+      <div class="phalert">⚕️ CKD G3a: <strong style="color:var(--orange)">66–84g max/day</strong>. Confirm with nephrologist based on your eGFR + urine albumin.</div> 
+    </div> 
+    <div class="slbl">MEALS</div> 
+    <div class="icard" id="meallist"></div> 
+    <div class="slbl" style="color:#905050">⚕️ KIDNEY SOURCES</div> 
+    <div class="icard"> 
+      <div class="tagrow"> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Chicken</span> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Eggs</span> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Greek yogurt</span> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Fish</span> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Cottage cheese</span> 
+        <span class="tag" style="color:var(--green);background:var(--greenbg);border-color:var(--greenborder)">✓ Lentils · Quinoa</span> 
+        <span class="tag" style="color:var(--orange);background:#1a1008;border-color:#4a3010">⚠ Red meat max 2×/wk</span> 
+        <span class="tag" style="color:var(--red);background:#180808;border-color:#4a1818">✗ Protein bars</span> 
+        <span class="tag" style="color:var(--red);background:#180808;border-color:#4a1818">✗ Creatine</span> 
+      </div> 
+    </div> 
+    <div class="slbl">PROGRESSION — G3a</div> 
+    <div class="icard"> 
+      <div class="irow"><div class="iri">📅</div><div class="irb"><div class="irt">Week 1–3</div><div class="irs">Learn movements. RIR 2–3. No weight added yet.</div></div></div> 
+      <div class="irow"><div class="iri">📈</div><div class="irb"><div class="irt">Week 4</div><div class="irs">Add 2.5kg barbell if all sets done with 2+ RIR.</div></div></div> 
+      <div class="irow"><div class="iri">🔄</div><div class="irb"><div class="irt">Week 6 — Deload</div><div class="irs">60% weight, same sets. Kidney recovery week.</div></div></div> 
+      <div class="irow"><div class="iri">💪</div><div class="irb"><div class="irt">Week 7+</div><div class="irs">Recovery quality = your overload signal.</div></div></div> 
+    </div> 
+    <div style="height:20px"></div> 
+  </div> 
+</div><!-- /scr-wk --> 
+ 
+</div><!-- /main --> 
+ 
+<!-- REST TIMER --> 
+<div id="timer"> 
+  <div class="th"> 
+    <div class="th-lbl">REST TIMER</div> 
+    <div class="th-x" onclick="closeTimer()">CLOSE</div> 
+  </div> 
+  <div class="tbody"> 
+    <div class="tring"> 
+      <svg width="100" height="100"> 
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#1e1e1e" stroke-width="6"/> 
+        <circle id="tring" cx="50" cy="50" r="44" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/> 
+      </svg> 
+      <div class="tring-ctr"> 
+        <div class="ttime" id="tdisp">1:30</div> 
+        <div class="tstat" id="tstat">READY</div> 
+      </div> 
+    </div> 
+    <div class="tcontrols"> 
+      <div class="tpresets"> 
+        <div class="tp" onclick="setPreset(45)">45s</div> 
+        <div class="tp" onclick="setPreset(60)">60s</div> 
+        <div class="tp on" onclick="setPreset(90)">90s</div> 
+        <div class="tp" onclick="setPreset(120)">2m</div> 
+      </div> 
+      <button class="tbtn" id="tbtn" onclick="toggleTimer()">START</button> 
+    </div> 
+  </div> 
+</div> 
+ 
+<!-- HYDRATION TOAST --> 
+<div id="htost"> 
+  <div class="hti">💧</div> 
+  <div class="htb"> 
+    <div class="htt">Hydration Check</div> 
+    <div class="hts">Drink 200ml now · Every 20 min · Kidney protocol</div> 
+  </div> 
+  <div class="htx" onclick="document.getElementById('htost').classList.remove('show')">✕</div> 
+</div> 
+ 
+<!-- BOTTOM NAV --> 
+<div id="nav"> 
+  <button class="on" id="nb-home" onclick="navClick('home')"><span class="ni">🏠</span><span class="nl">Home</span></button> 
+  <button id="nb-train" onclick="navClick('train')"><span class="ni">🏋️</span><span class="nl">Train</span></button> 
+  <button id="nb-health" onclick="navClick('health')"><span class="ni">📡</span><span class="nl">Health</span></button> 
+  <button id="nb-fuel" onclick="navClick('fuel')"><span class="ni">🥗</span><span class="nl">Fuel</span></button> 
+</div> 
+ 
+<script> 
+// ── DATA ────────────────────────────────────────────────── 
+const G={gold:'#c9a84c',green:'#2eaa6e',red:'#d05040',orange:'#d08040',blue:'#4a8ae0'}; 
+const LC={'HEAVY':G.red,'MOD-HVY':G.orange,'MODERATE':G.gold,'LIGHT':G.green,'BW':G.blue,'BW+':'#a070e8','MAX GRIP':G.red,'BAND':G.green}; 
+ 
+const DAYS=[ 
+{id:0,code:'MON',label:'Monday',split:'PUSH A',theme:'CHEST · SHOULDERS · TRICEPS',prot:true, 
+ leg:{name:'Barbell Back Squat',sets:'4×8',load:'MOD-HVY',cue:'Stop 2–3 RIR always. No max effort on compounds — kidney protocol.'}, 
+ note:'Triceps are completely fresh today — not pre-fatigued. Push/pull advantage. 2/3 of arm size is tricep.', 
+ cgm:[{i:'🌅',t:'PRE-WORKOUT',c:G.blue,tx:'Target 7–10 mmol/L. Below 6 = eat 15g fast carbs, wait 15 min.'},{i:'⚡',t:'DURING',c:G.red,tx:'Check after squat. Cortisol raises glucose initially — normal.'},{i:'🏁',t:'POST-WORKOUT',c:G.green,tx:'Eat within 30 min. Risk window 60–90 min post session.'},{i:'🧖',t:'BEFORE SAUNA',c:G.gold,tx:'CGM check mandatory. Below 7 mmol/L = eat first.'}], 
+ hyd:[{i:'🏋️',l:'Pre-Gym',v:'400–500ml'},{i:'💧',l:'During (every 20 min)',v:'200ml'},{i:'✅',l:'Post-Training',v:'500ml'},{i:'🧖',l:'Sauna',v:'300ml before + 400ml after'}], 
+ sched:[{t:'9:30',l:'Warm-up + squat activation',d:5,c:G.blue,leg:0},{t:'9:35',l:'🦵 Barbell Back Squat',d:12,c:G.orange,leg:1},{t:'9:47',l:'Barbell Bench Press',d:11,c:G.red,leg:0},{t:'9:58',l:'Incline DB Press',d:9,c:G.red,leg:0},{t:'10:07',l:'Cable Fly → Tricep Pushdown ★',d:9,c:G.red,leg:0},{t:'10:16',l:'Seated DB Shoulder Press',d:9,c:G.red,leg:0},{t:'10:25',l:'OHD Tricep Ext + Lateral Raise',d:8,c:G.red,leg:0},{t:'10:33',l:'Stretch + Cooldown',d:7,c:G.green,leg:0},{t:'10:40',l:'🧖 Dry Sauna',d:15,c:'#8a6e2a',leg:0},{t:'10:55',l:'Shower · Out',d:5,c:'#333',leg:0}], 
+ exs:[ 
+  {n:'Barbell Bench Press',g:'Barbell + Flat Bench',s:4,r:'8',ld:'MOD-HVY',rest:75,rir:'2–3',mu:'Chest · Triceps · Front Delt',cue:"Stop 2–3 RIR. 3s descent. Explode up. Full lockout. Never max effort."}, 
+  {n:'Incline DB Press',g:'Incline Bench + DBs',s:3,r:'10',ld:'MOD-HVY',rest:60,rir:'2',mu:'Upper Chest · Front Delt',cue:'Control negative 3 seconds. Upper chest stretch at bottom.'}, 
+  {n:'Cable Fly → Tricep Pushdown',g:'Cable Machine ★ swap',s:3,r:'12',ld:'MODERATE',rest:60,rir:'2',mu:'Chest + Triceps (superset)',cue:'Swap attachment only — stay at machine. 15s between moves.'}, 
+  {n:'Seated DB Shoulder Press',g:'DBs + Upright Bench',s:3,r:'10',ld:'MOD-HVY',rest:75,rir:'2',mu:'Lateral + Front Delt',cue:"Press straight up. Don't arch lower back. Control descent."}, 
+  {n:'OHD Tricep Ext (Rope)',g:'Cable High + Rope',s:3,r:'12',ld:'MODERATE',rest:45,rir:'2',mu:'Tricep Long Head',cue:'Face away. Pull rope apart at bottom. Long head = rock arm look.'}, 
+  {n:'Cable Lateral Raise',g:'Cable D-handle Low',s:3,r:'14',ld:'LIGHT',rest:45,rir:'3',mu:'Lateral Delt',cue:'Lead with elbow. Shoulder height. No swing.'}, 
+ ], 
+ meals:[{w:'Pre-Gym',f:'2 boiled eggs + banana',p:13,i:'🍳'},{w:'Post-Gym',f:'200g Greek yogurt + almonds',p:18,i:'🥛'},{w:'Lunch',f:'150g chicken breast + quinoa',p:33,i:'🍗'},{w:'Dinner',f:'100g fish + lentil soup',p:18,i:'🐟'}],tp:82}, 
+ 
+{id:1,code:'TUE',label:'Tuesday',split:'PULL A',theme:'BACK · BICEPS · REAR DELTS',prot:true, 
+ leg:{name:'Romanian Deadlift (RDL)',sets:'4×10',load:'MOD-HVY',cue:'Hinge from hips. Full hamstring stretch at bottom. Stop 2–3 RIR.'}, 
+ note:'Biceps are fresh — not pre-fatigued from pressing. Pull with back first, arms second. Day 2 — strong but stay controlled.', 
+ cgm:[{i:'🌅',t:'PRE-WORKOUT',c:G.blue,tx:'7–10 mmol/L. Back day = lower cortisol spike than legs.'},{i:'⚡',t:'DURING',c:G.blue,tx:'Day 2 fatigue may mask hypo. Check mid-session if off.'},{i:'🏁',t:'POST-WORKOUT',c:G.green,tx:'Post-gym meal within 30 min. Back-to-back days raise sensitivity.'},{i:'🧖',t:'BEFORE SAUNA',c:G.gold,tx:'CGM check mandatory before sauna.'}], 
+ hyd:[{i:'🏋️',l:'Pre-Gym',v:'400–500ml'},{i:'💧',l:'During (every 20 min)',v:'200ml'},{i:'✅',l:'Post-Training',v:'500ml'},{i:'🧖',l:'Sauna',v:'300ml before + 400ml after'}], 
+ sched:[{t:'9:30',l:'Warm-up + hip hinge',d:5,c:G.blue,leg:0},{t:'9:35',l:'🦵 Romanian Deadlift (RDL)',d:10,c:G.orange,leg:1},{t:'9:45',l:'Lat Pulldown (Wide Grip)',d:10,c:G.blue,leg:0},{t:'9:55',l:'Barbell Bent-Over Row',d:11,c:G.blue,leg:0},{t:'10:06',l:'Seated Cable Row',d:9,c:G.blue,leg:0},{t:'10:15',l:'EZ Bar Curl → Face Pull ★',d:9,c:G.blue,leg:0},{t:'10:24',l:'Cable Hammer Curl + Shrug',d:9,c:G.blue,leg:0},{t:'10:33',l:'Stretch + Cooldown',d:7,c:G.green,leg:0},{t:'10:40',l:'🧖 Dry Sauna',d:15,c:'#8a6e2a',leg:0},{t:'10:55',l:'Shower · Out',d:5,c:'#333',leg:0}], 
+ exs:[ 
+  {n:'Lat Pulldown (Wide Grip)',g:'Lat Pulldown Machine',s:4,r:'8',ld:'MODERATE',rest:75,rir:'2',mu:'Lats · Teres Major',cue:'Pull to upper chest. Lean back 10°. Feel lats — not biceps.'}, 
+  {n:'Barbell Bent-Over Row',g:'Barbell',s:3,r:'10',ld:'MOD-HVY',rest:75,rir:'2',mu:'Mid Back · Rear Delt',cue:'45° hinge. Pull to navel. Reduced volume — back-to-back day protection.'}, 
+  {n:'Seated Cable Row (V-bar)',g:'Cable Row Machine',s:3,r:'10',ld:'MOD-HVY',rest:75,rir:'2',mu:'Mid Back · Lats',cue:'Row to lower chest. 1s hold. No rocking.'}, 
+  {n:'EZ Bar Curl → Face Pull',g:'EZ Bar → Cable ★',s:3,r:'10',ld:'MODERATE',rest:60,rir:'2',mu:'Biceps + Rear Delt (superset)',cue:'No swinging on curl. Face pull: flare elbows high, external rotate.'}, 
+  {n:'Cable Hammer Curl',g:'Cable + Rope Low',s:3,r:'12',ld:'MODERATE',rest:45,rir:'2',mu:'Brachialis · Forearm',cue:'Neutral grip. Elbows pinned. Brachialis = arm width.'}, 
+  {n:'Dumbbell Shrug',g:'Heavy DBs',s:3,r:'15',ld:'MODERATE',rest:45,rir:'3',mu:'Trapezius',cue:'Straight up. 1s hold. No rolling.'}, 
+ ], 
+ meals:[{w:'Pre-Gym',f:'2 eggs + banana + walnuts',p:16,i:'🍳'},{w:'Post-Gym',f:'Cottage cheese 150g',p:18,i:'🥛'},{w:'Lunch',f:'150g chicken + quinoa',p:32,i:'🍗'},{w:'Dinner',f:'2 eggs + lentil dal',p:15,i:'🍲'}],tp:81}, 
+ 
+{id:2,code:'WED',label:'Wednesday',split:'MOBILITY',theme:'UNLOCK · RECOVER · RESET',prot:false, 
+ leg:{name:'Leg Extension (Light)',sets:'3×15',load:'LIGHT',cue:'Quad flush only. 3s up, 3s down. Low load = kidney protection.'}, 
+ note:'Most important day for CKD G3a. Mid-week kidney recovery window. Sauna after doubles the effect — heat plus stretched muscle.', 
+ cgm:[{i:'🌅',t:'PRE-WORKOUT',c:G.green,tx:'More stable today. Higher insulin sensitivity after 2 training days.'},{i:'⚡',t:'DURING',c:G.green,tx:'Light movement stabilises blood sugar — best T2D day.'},{i:'🏁',t:'POST-WORKOUT',c:G.green,tx:'No sharp drops expected. Watch for delayed Mon/Tue residual.'},{i:'🧖',t:'BEFORE SAUNA',c:G.gold,tx:'CGM check mandatory before sauna.'}], 
+ hyd:[{i:'⏰',l:'On Waking',v:'500ml — priority'},{i:'🏋️',l:'Pre-Gym',v:'400–500ml'},{i:'💧',l:'During (every 20 min)',v:'200ml'},{i:'🧖',l:'Sauna',v:'300ml before + 500ml after'}], 
+ sched:[{t:'9:30',l:'Foam Roll — Full Body',d:10,c:G.green,leg:0},{t:'9:40',l:'🦵 Leg Extension (light flush)',d:8,c:G.orange,leg:1},{t:'9:48',l:"World's Greatest Stretch + 90/90",d:9,c:G.green,leg:0},{t:'9:57',l:'Cable Pull-Through + Lat Stretch',d:8,c:G.green,leg:0},{t:'10:05',l:'Thoracic Ext + Band Pull-Apart',d:8,c:G.green,leg:0},{t:'10:13',l:'Deep Full-Body Stretch',d:12,c:'#2aa898',leg:0},{t:'10:25',l:'Breathing + Stillness',d:5,c:'#2aa898',leg:0},{t:'10:30',l:'Walk to Sauna',d:10,c:'#8a6e2a',leg:0},{t:'10:40',l:'🧖 Dry Sauna',d:15,c:'#8a6e2a',leg:0},{t:'10:55',l:'Shower · Out',d:5,c:'#333',leg:0}], 
+ exs:[ 
+  {n:'Foam Roll — Full Body',g:'Foam Roller',s:1,r:'10 min',ld:'BW',rest:0,rir:'—',mu:'Full Body Fascia',cue:'Pause 20–30s on painful spots. Back, lats, IT band, glutes.'}, 
+  {n:"World's Greatest Stretch",g:'Mat',s:3,r:'5/side',ld:'BW',rest:30,rir:'—',mu:'Hip · Thoracic · Hamstring',cue:'Lunge → elbow to floor → rotate arm to ceiling. Hold 2s.'}, 
+  {n:'90/90 Hip Switch',g:'Mat',s:3,r:'8/side',ld:'BW',rest:30,rir:'—',mu:'Hip Rotators',cue:'Sit tall. Hips stay down. Slow transition. Directly fixes stiffness.'}, 
+  {n:'Cable Pull-Through (Light)',g:'Cable Low + Rope',s:3,r:'15',ld:'LIGHT',rest:45,rir:'3',mu:'Hamstrings · Glutes',cue:'Hip hinge only. Feel hamstring stretch.'}, 
+  {n:'Thoracic Ext on Bench',g:'Flat Bench',s:3,r:'10',ld:'BW',rest:30,rir:'—',mu:'Thoracic Spine',cue:'Upper back on edge. Open chest slowly.'}, 
+  {n:'Band Pull-Apart + Overhead',g:'Resistance Band',s:3,r:'15 ea',ld:'BAND',rest:30,rir:'—',mu:'Rear Delt · Lower Trap',cue:'Straight arms both ways. Slow. Posture reset.'}, 
+ ], 
+ meals:[{w:'Breakfast',f:'3 eggs + whole grain toast',p:22,i:'🍳'},{w:'Mid-Morning',f:'200g Greek yogurt + walnuts',p:20,i:'🥛'},{w:'Lunch',f:'150g chicken + lentils',p:35,i:'🥗'},{w:'Dinner',f:'2 eggs + cottage cheese',p:15,i:'🍳'}],tp:92}, 
+ 
+{id:3,code:'THU',label:'Thursday',split:'PUSH B',theme:'CHEST · SHOULDERS · TRICEPS',prot:true, 
+ leg:{name:'Leg Press',sets:'4×12',load:'MODERATE',cue:'Moderate load. High wide feet. Machine = less spinal load mid-week.'}, 
+ note:'Second chest session — machine-based. Safer on joints. Frequency is the goal, not maximum effort.', 
+ cgm:[{i:'🌅',t:'PRE-WORKOUT',c:G.orange,tx:'7–10 mmol/L. Mid-week patterns may differ.'},{i:'⚡',t:'DURING',c:G.orange,tx:'Machine session = lower cortisol spike. Glucose more stable.'},{i:'🏁',t:'POST-WORKOUT',c:G.green,tx:'Post-gym meal within 30 min. Watch Thursday patterns.'},{i:'🧖',t:'BEFORE SAUNA',c:G.gold,tx:'CGM check mandatory before sauna.'}], 
+ hyd:[{i:'🏋️',l:'Pre-Gym',v:'400–500ml'},{i:'💧',l:'During (every 20 min)',v:'200ml'},{i:'✅',l:'Post-Training',v:'500ml'},{i:'🧖',l:'Sauna',v:'300ml before + 400ml after'}], 
+ sched:[{t:'9:30',l:'Warm-up',d:5,c:G.blue,leg:0},{t:'9:35',l:'🦵 Leg Press',d:11,c:G.orange,leg:1},{t:'9:46',l:'Incline Chest Press Machine',d:9,c:G.orange,leg:0},{t:'9:55',l:'Cable Chest Fly',d:8,c:G.orange,leg:0},{t:'10:03',l:'Pec Deck',d:8,c:G.orange,leg:0},{t:'10:11',l:'Seated DB Shoulder Press',d:9,c:G.orange,leg:0},{t:'10:20',l:'Rope Tricep Ext → Lateral Raise ★',d:9,c:G.orange,leg:0},{t:'10:29',l:'Stretch + Cooldown',d:11,c:G.green,leg:0},{t:'10:40',l:'🧖 Dry Sauna',d:15,c:'#8a6e2a',leg:0},{t:'10:55',l:'Shower · Out',d:5,c:'#333',leg:0}], 
+ exs:[ 
+  {n:'Incline Chest Press Machine',g:'Chest Press Machine',s:3,r:'10',ld:'MODERATE',rest:75,rir:'2',mu:'Upper Chest · Front Delt',cue:'3 sets — volume maintenance. Full range, squeeze at top.'}, 
+  {n:'Cable Chest Fly',g:'Cable Machine',s:3,r:'12',ld:'MODERATE',rest:60,rir:'2',mu:'Chest · Serratus',cue:"Constant tension. Elbows soft. Fly — don't press."}, 
+  {n:'Pec Deck',g:'Pec Deck Machine',s:3,r:'12',ld:'MODERATE',rest:60,rir:'2',mu:'Inner Chest',cue:'Control the open. Squeeze hard at close.'}, 
+  {n:'Seated DB Shoulder Press',g:'DBs + Upright Bench',s:3,r:'10',ld:'MODERATE',rest:60,rir:'2',mu:'Lateral + Front Delt',cue:'Slightly lighter than Monday. Frequency not max.'}, 
+  {n:'Rope Tricep Ext → Lateral Raise',g:'Cable + Rope ★',s:3,r:'12',ld:'MODERATE',rest:60,rir:'2',mu:'Triceps + Lateral Delt (superset)',cue:'Lock elbows on rope. Lead with elbow on raise.'}, 
+  {n:'Diamond Push-Up Burnout',g:'Mat',s:2,r:'max',ld:'BW',rest:60,rir:'3',mu:'Triceps · Inner Chest',cue:'Stop 3 RIR. Bodyweight finisher only.'}, 
+ ], 
+ meals:[{w:'Pre-Gym',f:'2 eggs + banana',p:13,i:'🍳'},{w:'Post-Gym',f:'200g Greek yogurt + seeds',p:20,i:'🥛'},{w:'Lunch',f:'150g chicken + quinoa',p:33,i:'🍗'},{w:'Dinner',f:'Cottage cheese + lentil soup',p:15,i:'🥛'}],tp:81}, 
+ 
+{id:4,code:'FRI',label:'Friday',split:'PULL B',theme:'BACK · BICEPS · GRIP · POWER',prot:true, 
+ leg:{name:'Leg Curl + Calf Raise',sets:'3×12 + 3×20',load:'MODERATE',cue:'Superset. Completes the weekly leg cycle. Moderate — day 4, kidney controlled.'}, 
+ note:'Power day — G3a modified. Deadlift 3×8 moderate. Farmer carry 4×30m. Never to failure. Density over maximum load.', 
+ cgm:[{i:'🌅',t:'PRE-WORKOUT',c:G.gold,tx:'7–10 mmol/L. End of week — fatigue can mask hypo. Extra vigilance.'},{i:'⚡',t:'DURING',c:G.gold,tx:"Deadlift spikes glucose via cortisol — normal. Monitor post-carry."},{i:'🏁',t:'POST-WORKOUT',c:G.green,tx:'Friday drop can be delayed. Check at 60 AND 90 min post-gym.'},{i:'🧖',t:'BEFORE SAUNA',c:G.gold,tx:'End-of-week sensitivity higher. CGM check mandatory.'}], 
+ hyd:[{i:'⏰',l:'On Waking',v:'500ml — dehydration accumulates'},{i:'🏋️',l:'Pre-Gym',v:'500ml — increased Friday'},{i:'💧',l:'During (every 20 min)',v:'200ml'},{i:'🧖',l:'Sauna',v:'400ml before + 500ml after'}], 
+ sched:[{t:'9:30',l:'Warm-up + grip activation',d:5,c:G.blue,leg:0},{t:'9:35',l:'Weighted Pull-Ups',d:10,c:G.gold,leg:0},{t:'9:45',l:'Trap Bar Deadlift',d:13,c:G.gold,leg:0},{t:'9:58',l:'🦵 Leg Curl → Calf Raise ★',d:10,c:G.orange,leg:1},{t:'10:08',l:"Farmer's Carry",d:9,c:G.gold,leg:0},{t:'10:17',l:'Single-Arm Cable Curl',d:8,c:G.gold,leg:0},{t:'10:25',l:'Towel Grip Dead Hang',d:5,c:G.gold,leg:0},{t:'10:30',l:'Stretch + Cooldown',d:10,c:G.green,leg:0},{t:'10:40',l:'🧖 Dry Sauna',d:15,c:'#8a6e2a',leg:0},{t:'10:55',l:'Shower · Out',d:5,c:'#333',leg:0}], 
+ exs:[ 
+  {n:'Weighted Pull-Ups',g:'Pull-Up Bar + Weight Belt',s:4,r:'max',ld:'BW+',rest:90,rir:'2',mu:'Lats · Biceps · Rear Delt',cue:'Dead hang start. Full chin over bar. Stop 2 RIR. 4 sets not 5.'}, 
+  {n:'Trap Bar Deadlift',g:'Trap Bar or Barbell',s:3,r:'8',ld:'MODERATE',rest:90,rir:'3',mu:'Full Posterior Chain',cue:'MODIFIED: 3×8 moderate. Reduces BP spike + renal blood diversion.'}, 
+  {n:'Seated Cable Row',g:'Cable Row Machine',s:3,r:'10',ld:'MOD-HVY',rest:75,rir:'2',mu:'Mid Back · Lats',cue:'Second back session. Row to lower chest. 1s hold.'}, 
+  {n:"Farmer's Carry",g:'Moderate-Heavy DBs',s:4,r:'30m',ld:'MOD-HVY',rest:90,rir:'—',mu:'Grip · Traps · Core',cue:'4×30m modified. Stop if posture breaks before distance.'}, 
+  {n:'Single-Arm Cable Curl',g:'Cable D-handle Low',s:3,r:'12/arm',ld:'MODERATE',rest:60,rir:'2',mu:'Biceps · Brachialis',cue:'Full extension. Supinate at top. Constant tension.'}, 
+  {n:'Towel Grip Dead Hang',g:'Towel over Pull-Up Bar',s:3,r:'20s',ld:'BW',rest:60,rir:'—',mu:'Forearms · Grip',cue:"Hang only. Don't pull. Forearm burn = forearm hardness."}, 
+ ], 
+ meals:[{w:'Pre-Gym',f:'2 eggs + banana + almonds',p:17,i:'🍳'},{w:'Post-Gym',f:'200g Greek yogurt + flaxseeds',p:20,i:'🥛'},{w:'Lunch',f:'150g chicken + quinoa + lentils',p:30,i:'🍗'},{w:'Dinner',f:'100g salmon + veg soup',p:18,i:'🐟'}],tp:85}, 
+]; 
+ 
+const LEGCYC=[{d:'MON',e:'Squat',id:0},{d:'TUE',e:'RDL',id:1},{d:'WED',e:'Ext',id:2},{d:'THU',e:'Press',id:3},{d:'FRI',e:'Curl+Calf',id:4}]; 
+ 
+// ── STATE ───────────────────────────────────────────────── 
+let curDay=0,openEx=-1,curWkTab='train'; 
+let setDone={}; 
+let timerSec=90,timerLeft=90,timerOn=false,timerInt=null; 
+let hydInt=null,pRaf=null; 
+ 
+// ── CLOCK ───────────────────────────────────────────────── 
+(function clk(){const n=new Date();document.getElementById('clk').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');setTimeout(clk,1000);})(); 
+ 
+// ── INIT ───────────────────────────────────────────────── 
+(function(){ 
+  const days=['SUN','MON','TUE','WED','THU','FRI','SAT']; 
+  const code=days[new Date().getDay()]; 
+  const f=DAYS.find(d=>d.code===code); 
+  if(f)curDay=f.id; 
+  buildDayGrid();updatePreview(); 
+})(); 
+ 
+function buildDayGrid(){ 
+  document.getElementById('daygrid').innerHTML=DAYS.map(d=>` 
+    <div class="dtile${d.id===curDay?' sel':''}" onclick="pickDay(${d.id})"> 
+      <div class="dc">${d.code}</div> 
+      <div class="ds">${d.split}</div> 
+      <div class="dd" style="background:${d.prot?G.green:G.blue}"></div> 
+    </div>`).join(''); 
+} 
+ 
+function pickDay(id){curDay=id;buildDayGrid();updatePreview();} 
+ 
+function updatePreview(){ 
+  const d=DAYS[curDay]; 
+  document.getElementById('pvtag').textContent=d.label.toUpperCase()+' · '+d.split; 
+  document.getElementById('pvtitle').textContent=d.split+' — '+d.label; 
+  document.getElementById('pvtheme').textContent=d.theme; 
+  document.getElementById('pvleg').textContent=d.leg.name.split(' ')[0]; 
+  document.getElementById('pvprot').textContent=d.tp+'g'; 
+} 
+ 
+// ── SESSION ─────────────────────────────────────────────── 
+function startSession(){ 
+  setDone={};openEx=-1; 
+  document.getElementById('scr-home').classList.remove('on'); 
+  document.getElementById('scr-wk').classList.add('on'); 
+  wkTab('train'); 
+  buildWorkout(); 
+  startHyd(); 
+  navSet('train'); 
+} 
+ 
+function goHome(){ 
+  document.getElementById('scr-wk').classList.remove('on'); 
+  document.getElementById('scr-home').classList.add('on'); 
+  closeTimer();stopHyd();navSet('home'); 
+} 
+ 
+function buildWorkout(){ 
+  const d=DAYS[curDay]; 
+  document.getElementById('whcode').textContent=d.split+' · '+d.label.toUpperCase(); 
+  document.getElementById('whtitle').textContent=d.theme; 
+  buildLeg(d);buildExercises(d);buildToday(d);buildHealth(d);buildFuel(d); 
+} 
+ 
+// ── LEG CARD ───────────────────────────────────────────── 
+function buildLeg(d){ 
+  document.getElementById('lname').textContent=d.leg.name; 
+  document.getElementById('lsets').textContent=d.leg.sets; 
+  document.getElementById('lcue').textContent=d.leg.cue; 
+  const lc=LC[d.leg.load]||G.gold; 
+  document.querySelector('.leg-tag').style.color=lc; 
+} 
+ 
+// ── EXERCISES ───────────────────────────────────────────── 
+function buildExercises(d){ 
+  document.getElementById('exlist').innerHTML=d.exs.map((ex,i)=>{ 
+    const lc=LC[ex.ld]||G.gold; 
+    const ns=typeof ex.s==='number'?ex.s:1; 
+    const dn=Object.keys(setDone).filter(k=>k.startsWith(i+'_')&&setDone[k]).length; 
+    const allGood=dn>=ns&&ns>1; 
+    const pct=ns>1?dn/ns:0; 
+    // ring calc 
+    const R=17,circ=2*Math.PI*R; 
+    const offset=circ*(1-pct); 
+    const ringCol=allGood?G.green:G.gold; 
+    return `<div class="exc${allGood?' allgood':''}" id="exc${i}"> 
+      <div class="exh" onclick="toggleEx(${i})"> 
+        <div class="aring"> 
+          <svg width="40" height="40"> 
+            <circle cx="20" cy="20" r="${R}" fill="none" stroke="#2a2a2a" stroke-width="4"/> 
+            <circle id="arc${i}" cx="20" cy="20" r="${R}" fill="none" stroke="${ringCol}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/> 
+          </svg> 
+          <div class="aring-num" id="anum${i}">${allGood?'✓':(i+1)}</div> 
+        </div> 
+        <div class="exinfo"> 
+          <div class="exname">${ex.n}</div> 
+          <div class="exmus">${ex.mu}</div> 
+        </div> 
+        <div class="exright"> 
+          <div class="exsets">${typeof ex.s==='number'?ex.s+'×'+ex.r:ex.r}</div> 
+          <div> 
+            <span class="lbadge" style="color:${lc};background:${lc}18;border-color:${lc}40">${ex.ld}</span> 
+            ${ex.rir!=='—'?`<span class="rirbadge">RIR ${ex.rir}</span>`:''} 
+          </div> 
+        </div> 
+        <div class="exchev" id="chev${i}">›</div> 
+      </div> 
+      <div class="exbody" id="exb${i}"> 
+        <div class="exmeta"> 
+          <div class="mc"><div class="mk">EQUIPMENT</div><div class="mv">${ex.g}</div></div> 
+          <div class="mc"><div class="mk">REST</div><div class="mv">${ex.rest?ex.rest+'s':'—'}${ex.g.includes('★')?'<br/><span style="color:var(--gold);font-size:10px">★ swap attachment</span>':''}</div></div> 
+        </div> 
+        <div class="cuebox"> 
+          <div class="cuelbl">COACHING CUE</div> 
+          <div class="cuetxt">${ex.cue}</div> 
+        </div> 
+        ${typeof ex.s==='number'?` 
+          <div class="sets-lbl" style="margin-top:14px">SETS — TAP ◯ TO COMPLETE</div> 
+          ${Array.from({length:ex.s},(_,si)=>{ 
+            const k=i+'_'+si,done=setDone[k]; 
+            return `<div class="set-row${done?' done':''}" id="sr${i}_${si}"> 
+              <div class="sr-num">${done?'✓':'S'+(si+1)}</div> 
+              <div class="sr-info"> 
+                <div class="sr-reps">${ex.r} reps${ex.rir!=='—'?' · RIR '+ex.rir:''}</div> 
+                <div class="sr-rir">${ex.rest?'Rest '+ex.rest+'s after':''}</div> 
+              </div> 
+              <div class="sr-check" id="chk${i}_${si}" onclick="completeSet(${i},${si})"></div> 
+            </div>`; 
+          }).join('')} 
+        `:''} 
+      </div> 
+    </div>`; 
+  }).join(''); 
+} 
+ 
+// ── COMPLETE SET ────────────────────────────────────────── 
+function completeSet(ei,si){ 
+  const k=ei+'_'+si; 
+  if(setDone[k])return; 
+  setDone[k]=true; 
+ 
+  // animate the checkbox 
+  const row=document.getElementById(`sr${ei}_${si}`); 
+  const chk=document.getElementById(`chk${ei}_${si}`); 
+  row.classList.add('done'); 
+  chk.classList.add('bounce'); 
+  setTimeout(()=>chk.classList.remove('bounce'),400); 
+  row.querySelector('.sr-num').textContent='✓'; 
+  row.querySelector('.sr-reps').style.textDecoration='line-through'; 
+  row.querySelector('.sr-reps').style.textDecorationColor='var(--green)'; 
+  row.querySelector('.sr-reps').style.color='var(--sub)'; 
+  if(navigator.vibrate)navigator.vibrate(40); 
+ 
+  // update ring 
+  const d=DAYS[curDay];const ex=d.exs[ei]; 
+  const ns=ex.s; 
+  const dn=Object.keys(setDone).filter(k2=>k2.startsWith(ei+'_')&&setDone[k2]).length; 
+  const pct=dn/ns; 
+  const R=17,circ=2*Math.PI*R; 
+  const arc=document.getElementById(`arc${ei}`); 
+  if(arc){arc.style.strokeDashoffset=(circ*(1-pct)).toFixed(1);} 
+ 
+  if(dn>=ns){ 
+    // all sets done 
+    markExDone(ei); 
+  } else { 
+    openTimerSheet(ex.rest||90); 
+  } 
+} 
+ 
+function markExDone(ei){ 
+  const card=document.getElementById(`exc${ei}`); 
+  if(!card)return; 
+  card.classList.add('allgood'); 
+  const arc=document.getElementById(`arc${ei}`); 
+  if(arc){arc.style.stroke=G.green;arc.style.strokeDashoffset='0';} 
+  const num=document.getElementById(`anum${ei}`); 
+  if(num){num.textContent='✓';num.style.color=G.green;} 
+  card.classList.add('bounce'); 
+  setTimeout(()=>card.classList.remove('bounce'),400); 
+  if(navigator.vibrate)navigator.vibrate([60,40,60,40,120]); 
+  closeTimer(); 
+} 
+ 
+// ── TOGGLE EXERCISE ─────────────────────────────────────── 
+function toggleEx(i){ 
+  const body=document.getElementById(`exb${i}`); 
+  const chev=document.getElementById(`chev${i}`); 
+  const card=document.getElementById(`exc${i}`); 
+  if(openEx===i){ 
+    body.classList.remove('on');chev.style.transform='none'; 
+    if(!card.classList.contains('allgood'))card.classList.remove('open'); 
+    openEx=-1; 
+  } else { 
+    if(openEx>=0){ 
+      const ob=document.getElementById(`exb${openEx}`); 
+      const oc=document.getElementById(`chev${openEx}`); 
+      const ok=document.getElementById(`exc${openEx}`); 
+      if(ob)ob.classList.remove('on'); 
+      if(oc)oc.style.transform='none'; 
+      if(ok&&!ok.classList.contains('allgood'))ok.classList.remove('open'); 
+    } 
+    body.classList.add('on'); 
+    chev.style.transform='rotate(90deg)'; 
+    if(!card.classList.contains('allgood'))card.classList.add('open'); 
+    openEx=i; 
+  } 
+} 
+ 
+// ── TODAY ───────────────────────────────────────────────── 
+function buildToday(d){ 
+  document.getElementById('mgrid').innerHTML=[ 
+    {k:'SESSION',v:'9:30 → 10:40'},{k:'SAUNA',v:'10:40 → 10:55'}, 
+    {k:'SPLIT',v:d.split,g:1},{k:'LEG MOVE',v:d.leg.name.split(' ').slice(0,2).join(' '),g:1}, 
+    {k:'TARGET PROTEIN',v:d.tp+'g',g:1},{k:'STATUS',v:'READY ✓',gr:1}, 
+  ].map(m=>`<div class="mgitem"><div class="mgk">${m.k}</div><div class="mgv${m.g?' gold':m.gr?' green':''}">${m.v}</div></div>`).join(''); 
+  document.getElementById('cnote').textContent=d.note; 
+  const tot=d.sched.reduce((a,b)=>a+b.d,0); 
+  document.getElementById('tlbar').innerHTML=d.sched.map(s=>`<span style="flex:${s.d/tot};background:${s.c};display:block;min-width:1px"></span>`).join(''); 
+  document.getElementById('tllist').innerHTML=d.sched.map(s=>`<div class="tlrow${s.leg?' legrow':''}${s.l.includes('Shower')?' dim':''}"><span class="tltime">${s.t}</span><span class="tldot" style="background:${s.c}"></span><span class="tllbl">${s.l}</span><span class="tldur">${s.d}m</span></div>`).join(''); 
+  document.getElementById('lccyc').innerHTML=LEGCYC.map(lc=>{ 
+    const isC=curDay===lc.id,isDone=lc.id<curDay; 
+    return`<div class="lcitem${isC?' cur':isDone?' done':''}" onclick="pickDay(${lc.id});goHome()"><div class="lcd">${lc.d}</div><div class="lce">${lc.e}</div>${isDone?'<div style="font-size:9px;color:var(--green);margin-top:2px">✓</div>':''}</div>`; 
+  }).join(''); 
+} 
+ 
+// ── HEALTH ──────────────────────────────────────────────── 
+function buildHealth(d){ 
+  document.getElementById('cgm-lbl').textContent='CGM — '+d.label.toUpperCase(); 
+  document.getElementById('hyd-lbl').textContent='HYDRATION — '+d.label.toUpperCase(); 
+  document.getElementById('cgmblocks').innerHTML=d.cgm.map(c=>`<div class="irow"><div class="iri">${c.i}</div><div class="irb"><div class="irt" style="color:${c.c}">${c.t}</div><div class="irs">${c.tx}</div></div></div>`).join(''); 
+  document.getElementById('hydblocks').innerHTML=d.hyd.map((h,i)=>`<div class="irow"${i===d.hyd.length-1?' style="border-bottom:none"':''}><div class="iri">${h.i}</div><div class="irb"><div class="irt">${h.l}</div></div><div class="irv" style="color:var(--blue)">${h.v}</div></div>`).join(''); 
+} 
+ 
+// ── FUEL ────────────────────────────────────────────────── 
+function buildFuel(d){ 
+  animProt(d.tp); 
+  document.getElementById('meallist').innerHTML=d.meals.map((m,i)=>`<div class="irow"${i===d.meals.length-1?' style="border-bottom:none"':''}><div style="width:40px;height:40px;border-radius:10px;background:var(--goldbg);border:1px solid var(--goldd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--gold);flex-shrink:0">${m.p}g</div><div class="irb" style="margin-left:12px"><div class="irt">${m.i} ${m.f}</div><div class="irs" style="color:var(--gold)">${m.w}</div></div></div>`).join(''); 
+} 
+ 
+function animProt(target){ 
+  if(pRaf)cancelAnimationFrame(pRaf); 
+  const circ=201.1;let start=null; 
+  const step=ts=>{ 
+    if(!start)start=ts;const p=Math.min((ts-start)/900,1); 
+    const v=Math.floor(p*target); 
+    document.getElementById('phnum').textContent=v; 
+    const pct=Math.min(100,Math.round(v/84*100)); 
+    document.getElementById('phpct').textContent=pct+'%'; 
+    document.getElementById('pring').style.strokeDashoffset=circ*(1-pct/100); 
+    if(p<1)pRaf=requestAnimationFrame(step); 
+  }; 
+  pRaf=requestAnimationFrame(step); 
+} 
+ 
+// ── TABS ────────────────────────────────────────────────── 
+function wkTab(tab){ 
+  curWkTab=tab; 
+  ['train','today','health','fuel'].forEach(t=>{ 
+    document.getElementById('wp-'+t).classList.toggle('on',t===tab); 
+  }); 
+  document.querySelectorAll('.wkt').forEach((b,i)=>{ 
+    b.classList.toggle('on',['train','today','health','fuel'][i]===tab); 
+  }); 
+  if(tab==='fuel')animProt(DAYS[curDay].tp); 
+  document.getElementById('main').scrollTo({top:0,behavior:'smooth'}); 
+  navSet(tab); 
+} 
+ 
+// ── NAV ─────────────────────────────────────────────────── 
+function navSet(active){ 
+  ['home','train','health','fuel'].forEach(n=>{ 
+    const b=document.getElementById('nb-'+n); 
+    if(b)b.classList.toggle('on',n===active); 
+  }); 
+} 
+ 
+function navClick(dest){ 
+  if(dest==='home'){goHome();return;} 
+  if(!document.getElementById('scr-wk').classList.contains('on')){startSession();} 
+  wkTab(dest); 
+} 
+ 
+// ── TIMER ───────────────────────────────────────────────── 
+function openTimerSheet(s){setPreset(s);document.getElementById('timer').classList.add('up');} 
+function closeTimer(){ 
+  document.getElementById('timer').classList.remove('up'); 
+  if(timerInt){clearInterval(timerInt);timerInt=null;} 
+  timerOn=false; 
+  document.getElementById('tbtn').textContent='START'; 
+  document.getElementById('tstat').textContent='READY'; 
+} 
+function setPreset(s){ 
+  if(timerInt){clearInterval(timerInt);timerInt=null;} 
+  timerOn=false;timerSec=s;timerLeft=s; 
+  document.getElementById('tbtn').textContent='START'; 
+  document.getElementById('tstat').textContent='READY'; 
+  updTimer(); 
+  document.querySelectorAll('.tp').forEach(b=>{ 
+    b.classList.toggle('on',(b.textContent==='45s'&&s===45)||(b.textContent==='60s'&&s===60)||(b.textContent==='90s'&&s===90)||(b.textContent==='2m'&&s===120)); 
+  }); 
+} 
+function updTimer(){ 
+  const m=Math.floor(timerLeft/60),s=timerLeft%60; 
+  document.getElementById('tdisp').textContent=m+':'+String(s).padStart(2,'0'); 
+  const circ=276.5,offset=circ*(1-timerLeft/timerSec); 
+  const ring=document.getElementById('tring'); 
+  ring.style.strokeDashoffset=offset; 
+  const pct=timerLeft/timerSec; 
+  const col=pct>.5?G.gold:pct>.2?G.orange:G.red; 
+  ring.style.stroke=col; 
+  document.getElementById('tdisp').style.color=col; 
+} 
+function toggleTimer(){ 
+  if(timerOn){ 
+    clearInterval(timerInt);timerInt=null;timerOn=false; 
+    document.getElementById('tbtn').textContent='RESUME'; 
+    document.getElementById('tstat').textContent='PAUSED'; 
+  } else { 
+    if(timerLeft<=0)timerLeft=timerSec; 
+    timerOn=true; 
+    document.getElementById('tbtn').textContent='PAUSE'; 
+    document.getElementById('tstat').textContent='RESTING'; 
+    timerInt=setInterval(()=>{ 
+      timerLeft--;updTimer(); 
+      if(timerLeft<=0){ 
+        clearInterval(timerInt);timerInt=null;timerOn=false; 
+        document.getElementById('tdisp').textContent='GO!'; 
+        document.getElementById('tdisp').style.color=G.green; 
+        document.getElementById('tring').style.stroke=G.green; 
+        document.getElementById('tstat').textContent='NEXT SET'; 
+        document.getElementById('tbtn').textContent='RESET'; 
+        if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]); 
+      } 
+    },1000); 
+  } 
+} 
+ 
+// ── HYDRATION ───────────────────────────────────────────── 
+function startHyd(){ 
+  stopHyd(); 
+  hydInt=setInterval(()=>{ 
+    const t=document.getElementById('htost'); 
+    t.classList.add('show'); 
+    if(navigator.vibrate)navigator.vibrate([80,50,80]); 
+    setTimeout(()=>t.classList.remove('show'),7000); 
+  },20*60*1000); 
+} 
+function stopHyd(){if(hydInt){clearInterval(hydInt);hydInt=null;}} 
+</script> 
+</body> 
+</html>
